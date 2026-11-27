@@ -74,6 +74,14 @@ npm install
 npm run dev              # http://localhost:3001
 ```
 
+### 3. Frontend
+
+```powershell
+cd client
+npm install
+npm run dev              # http://localhost:5173
+```
+
 Comptes de test (mot de passe `flow1234`) :
 
 | Courriel | Rôle |
@@ -102,3 +110,20 @@ Comptes de test (mot de passe `flow1234`) :
 
 ✅ fait · ⏳ à faire. Les routes `/api/appels` demandent d'être connecté (en-tête `Authorization: Bearer <jeton>`).
 
+## À faire
+
+Les endroits à compléter sont marqués `À FAIRE` dans le code.
+
+**Backend**
+- [ ] Filtres et recherche dans `GET /api/appels` — Shaun
+- [ ] Historique dans `GET /api/appels/:id` — Aymeric
+- [ ] Créer, modifier, assigner, archiver un appel et ajouter une note (avec une ligne dans `historique` à chaque fois) — Aymeric
+- [ ] `GET /api/tableau-de-bord` — Shaun
+- [ ] `GET /api/boites-vocales` — Aymeric
+- [ ] Gestion des employés et blocage des numéros (admin), middleware `verifierRole` — Shaun
+
+**Frontend**
+- [ ] Page Tableau de bord — Shaun
+- [ ] Filtres et recherche sur la liste des appels — Kelly-Ann
+- [ ] Page Fiche d'appel (`/appels/:id`) : détails, transcription, notes, changement de statut — Kelly-Ann
+- [ ] Formulaire pour ajouter un appel — Kelly-Ann
