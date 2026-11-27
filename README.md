@@ -1,0 +1,75 @@
+# Flow — Suivi des appels
+
+Application web de gestion et de suivi des appels téléphoniques pour la Clinique des femmes de l'Outaouais.
+Projet SED2515 — Kelly-Ann Lessard, Aymeric Sin-Yan-Too et Shaun Montebon.
+
+> Outil administratif seulement : aucune donnée médicale n'est enregistrée.
+
+## Technologies
+
+| Couche | Outil |
+|---|---|
+| Frontend | React + Vite (`client/`) |
+| Backend / API | Node.js + Express (`server/`) |
+| Base de données | MySQL via XAMPP (`database/`) |
+
+## Structure
+
+```
+flow/
+├── client/              # Frontend React (Vite)
+│   └── src/
+│       ├── pages/       # Une page par écran
+│       └── api.js       # Appels à l'API
+├── server/              # Backend Express
+│   └── src/
+│       ├── config/      # Connexion MySQL
+│       ├── middleware/  # Authentification JWT et rôles
+│       └── routes/      # Définition des routes /api/...
+└── database/
+    ├── schema.sql       # Création des 6 tables
+    └── seed.sql         # Données de test
+```
+
+## Équipe et répartition
+
+| Membre | Responsabilités |
+|---|---|
+| Aymeric Sin-Yan-Too | Base de données; backend des appels (création, modification, assignation, archivage, notes, historique); intégration |
+| Kelly-Ann Lessard | Frontend des appels : fiche d'appel, formulaire d'ajout, recherche et filtres |
+| Shaun Montebon | Tableau de bord (API + page); partie admin (employés, blocage des numéros, rôles); filtres côté backend |
+| Ensemble | Tests, rapport final, présentation |
+
+**Échéancier** (remise finale : 6 décembre)
+
+| Période | Étape | Responsable |
+|---|---|---|
+| 27–28 nov. | Partie 1 : conception | Toute l'équipe |
+| 28 nov. – 2 déc. | Base de données, connexion et routes des appels | Aymeric |
+| 28 nov. – 3 déc. | Fiche d'appel, formulaire, recherche et filtres | Kelly-Ann |
+| 28 nov. – 3 déc. | Tableau de bord, filtres backend, partie admin | Shaun |
+| 4 – 6 déc. | Intégration, tests, rapport final | Toute l'équipe |
+
+## Installation
+
+Prérequis : Node.js 20+ et XAMPP (MySQL démarré dans le XAMPP Control Panel).
+
+### 1. Base de données
+
+Avec phpMyAdmin (http://localhost/phpmyadmin) : onglet **Importer**, choisir `database/schema.sql`, puis `database/seed.sql`.
+
+Ou dans PowerShell, depuis le dossier du projet :
+
+```powershell
+Get-Content database\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root
+Get-Content database\seed.sql | C:\xampp\mysql\bin\mysql.exe -u root
+```
+
+Comptes de test (mot de passe `flow1234`) :
+
+| Courriel | Rôle |
+|---|---|
+| admin@flow.test | admin |
+| reception@flow.test | receptionniste |
+| intervenante@flow.test | intervenante |
+
