@@ -65,6 +65,15 @@ Get-Content database\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root
 Get-Content database\seed.sql | C:\xampp\mysql\bin\mysql.exe -u root
 ```
 
+### 2. Backend
+
+```powershell
+cd server
+Copy-Item .env.example .env   # mot de passe vide par défaut avec XAMPP
+npm install
+npm run dev              # http://localhost:3001
+```
+
 Comptes de test (mot de passe `flow1234`) :
 
 | Courriel | Rôle |
@@ -72,4 +81,24 @@ Comptes de test (mot de passe `flow1234`) :
 | admin@flow.test | admin |
 | reception@flow.test | receptionniste |
 | intervenante@flow.test | intervenante |
+
+## Routes de l'API (état actuel)
+
+| Méthode | Route | Description | Statut |
+|---|---|---|---|
+| GET | `/api/sante` | Vérifie que le serveur et MySQL répondent | ✅ |
+| POST | `/api/auth/login` | Connexion, retourne un jeton JWT | ✅ |
+| GET | `/api/appels` | Liste des appels non archivés | ✅ |
+| GET | `/api/appels/:id` | Détails d'un appel avec ses notes | ✅ |
+| GET | `/api/boites-vocales` | Liste des 4 boîtes vocales | ⏳ |
+| POST | `/api/appels` | Créer un appel | ⏳ |
+| PUT | `/api/appels/:id` | Modifier statut / priorité / motif | ⏳ |
+| PATCH | `/api/appels/:id/assigner` | Assigner ou transférer | ⏳ |
+| PATCH | `/api/appels/:id/archiver` | Archiver | ⏳ |
+| POST | `/api/appels/:id/notes` | Ajouter une note | ⏳ |
+| GET | `/api/tableau-de-bord` | Statistiques | ⏳ |
+| GET/POST/PUT | `/api/employes` | Gestion des employés (admin) | ⏳ |
+| PATCH | `/api/appelants/:id/bloquer` | Bloquer un numéro | ⏳ |
+
+✅ fait · ⏳ à faire. Les routes `/api/appels` demandent d'être connecté (en-tête `Authorization: Bearer <jeton>`).
 

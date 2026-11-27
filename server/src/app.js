@@ -1,0 +1,27 @@
+import express from 'express';
+import cors from 'cors';
+import db from './config/db.js';
+import { verifierJeton } from './middleware/auth.js';
+import authRoutes from './routes/auth.js';
+import appelsRoutes from './routes/appels.js';
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Vérifie que le serveur et MySQL répondent
+app.get('/api/sante', async (req, res) => {
+  await db.query('SELECT 1');
+  res.json({ ok: true });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/appels', verifierJeton, appelsRoutes);
+
+// Erreur inattendue (ex. MySQL arrêté)
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ erreur: 'Erreur serveur' });
+});
+
+export default app;
