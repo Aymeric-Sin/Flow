@@ -1,7 +1,14 @@
 import { Router } from 'express';
 import db from '../config/db.js';
+import { ajouterHistorique, SOURCES, PRIORITES, STATUTS } from '../historique.js';
 
 const router = Router();
+
+// Cherche un appel par son id (retourne undefined s'il n'existe pas)
+async function trouverAppel(id) {
+  const [lignes] = await db.query('SELECT * FROM appel WHERE id_appel = ?', [id]);
+  return lignes[0];
+}
 
 // GET /api/appels : liste des appels non archivés, les plus récents en premier
 router.get('/', async (req, res) => {
@@ -17,7 +24,7 @@ router.get('/', async (req, res) => {
   res.json(appels);
 });
 
-// GET /api/appels/:id : un appel avec ses notes
+// GET /api/appels/:id : un appel avec ses notes et son historique
 router.get('/:id', async (req, res) => {
   const [lignes] = await db.query('SELECT * FROM appel WHERE id_appel = ?', [req.params.id]);
   if (lignes.length === 0) return res.status(404).json({ erreur: 'Appel introuvable' });
@@ -26,14 +33,142 @@ router.get('/:id', async (req, res) => {
     'SELECT * FROM note_suivi WHERE id_appel = ? ORDER BY date_creation',
     [req.params.id]
   );
-  res.json({ ...lignes[0], notes });
+  const [historique] = await db.query(
+    `SELECT h.*, CONCAT(e.prenom, ' ', e.nom) AS employe
+     FROM historique h
+     JOIN employe e ON e.id_employe = h.id_employe
+     WHERE h.id_appel = ?
+     ORDER BY h.date_action, h.id_historique`,
+    [req.params.id]
+  );
+  res.json({ ...lignes[0], notes, historique });
 });
 
-// À FAIRE :
-// - filtres dans GET / (?statut=, ?priorite=, ?employe=, ?recherche=)
-// - ajouter l'historique dans GET /:id
-// - POST /            créer un appel (+ ligne "creation" dans historique)
-// - PUT /:id          modifier statut / priorité (+ historique)
-// - PATCH /:id/assigner, PATCH /:id/archiver, POST /:id/notes
+// POST /api/appels : créer un appel
+// Corps : { telephone, motif, source, id_boite?, transcription?, priorite? }
+router.post('/', async (req, res) => {
+  const { telephone, motif, source, id_boite, transcription, priorite } = req.body;
+
+  if (!telephone || !motif || !SOURCES.includes(source)) {
+    return res.status(400).json({ erreur: 'telephone, motif et source (boite_vocale ou reception) sont obligatoires' });
+  }
+  if (priorite && !PRIORITES.includes(priorite)) {
+    return res.status(400).json({ erreur: 'Priorité invalide' });
+  }
+
+  // L'appelant existe déjà ? Sinon on le crée (le téléphone est unique)
+  let [appelants] = await db.query('SELECT id_appelant FROM appelant WHERE telephone = ?', [telephone]);
+  let idAppelant = appelants[0]?.id_appelant;
+  if (!idAppelant) {
+    const [resultat] = await db.query('INSERT INTO appelant (telephone) VALUES (?)', [telephone]);
+    idAppelant = resultat.insertId;
+  }
+
+  const [appel] = await db.query(
+    `INSERT INTO appel (id_appelant, id_boite, id_employe_createur, source, motif, transcription, priorite)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [idAppelant, id_boite || null, req.employe.id, source, motif, transcription || null, priorite || 'normale']
+  );
+
+  await ajouterHistorique(appel.insertId, req.employe.id, 'creation', null, 'nouveau');
+  res.status(201).json({ id_appel: appel.insertId });
+});
+
+// PUT /api/appels/:id : modifier le statut, la priorité ou le motif
+// Corps : { statut?, priorite?, motif? } (seulement ce qui change)
+// Un changement de statut ou de priorité est ajouté à l'historique
+router.put('/:id', async (req, res) => {
+  const appel = await trouverAppel(req.params.id);
+  if (!appel) return res.status(404).json({ erreur: 'Appel introuvable' });
+
+  const { statut, priorite, motif } = req.body;
+  if (statut !== undefined && !STATUTS.includes(statut)) {
+    return res.status(400).json({ erreur: 'Statut invalide' });
+  }
+  if (priorite !== undefined && !PRIORITES.includes(priorite)) {
+    return res.status(400).json({ erreur: 'Priorité invalide' });
+  }
+  if (motif !== undefined && !motif.trim()) {
+    return res.status(400).json({ erreur: 'Le motif ne peut pas être vide' });
+  }
+
+  await db.query(
+    'UPDATE appel SET statut = ?, priorite = ?, motif = ? WHERE id_appel = ?',
+    [statut ?? appel.statut, priorite ?? appel.priorite, motif ?? appel.motif, appel.id_appel]
+  );
+
+  if (statut !== undefined && statut !== appel.statut) {
+    await ajouterHistorique(appel.id_appel, req.employe.id, 'changement_statut', appel.statut, statut);
+  }
+  if (priorite !== undefined && priorite !== appel.priorite) {
+    await ajouterHistorique(appel.id_appel, req.employe.id, 'changement_priorite', appel.priorite, priorite);
+  }
+
+  res.json({ ok: true });
+});
+
+// PATCH /api/appels/:id/assigner : assigner ou transférer l'appel à un employé
+// Corps : { id_employe }
+router.patch('/:id/assigner', async (req, res) => {
+  const appel = await trouverAppel(req.params.id);
+  if (!appel) return res.status(404).json({ erreur: 'Appel introuvable' });
+
+  const [employes] = await db.query(
+    'SELECT id_employe, prenom, nom FROM employe WHERE id_employe = ? AND actif = TRUE',
+    [req.body.id_employe]
+  );
+  const employe = employes[0];
+  if (!employe) return res.status(400).json({ erreur: 'Employé introuvable ou inactif' });
+
+  // Ancien employé assigné (pour l'historique)
+  let ancien = null;
+  if (appel.id_employe_assigne) {
+    const [anciens] = await db.query(
+      "SELECT CONCAT(prenom, ' ', nom) AS nom FROM employe WHERE id_employe = ?",
+      [appel.id_employe_assigne]
+    );
+    ancien = anciens[0].nom;
+  }
+
+  await db.query('UPDATE appel SET id_employe_assigne = ? WHERE id_appel = ?', [employe.id_employe, appel.id_appel]);
+
+  // Première assignation = "assignation", sinon c'est un "transfert"
+  const action = ancien ? 'transfert' : 'assignation';
+  await ajouterHistorique(appel.id_appel, req.employe.id, action, ancien, `${employe.prenom} ${employe.nom}`);
+
+  res.json({ ok: true });
+});
+
+// POST /api/appels/:id/notes : ajouter une note de suivi
+// Corps : { contenu }
+router.post('/:id/notes', async (req, res) => {
+  const appel = await trouverAppel(req.params.id);
+  if (!appel) return res.status(404).json({ erreur: 'Appel introuvable' });
+
+  const contenu = req.body.contenu?.trim();
+  if (!contenu) return res.status(400).json({ erreur: 'La note ne peut pas être vide' });
+
+  const [note] = await db.query(
+    'INSERT INTO note_suivi (id_appel, id_employe, contenu) VALUES (?, ?, ?)',
+    [appel.id_appel, req.employe.id, contenu]
+  );
+  await ajouterHistorique(appel.id_appel, req.employe.id, 'note');
+  res.status(201).json({ id_note: note.insertId });
+});
+
+// PATCH /api/appels/:id/archiver : archiver un appel terminé (il n'apparaît plus dans la liste)
+router.patch('/:id/archiver', async (req, res) => {
+  const appel = await trouverAppel(req.params.id);
+  if (!appel) return res.status(404).json({ erreur: 'Appel introuvable' });
+  if (appel.statut !== 'termine') {
+    return res.status(400).json({ erreur: 'Seuls les appels terminés peuvent être archivés' });
+  }
+
+  await db.query('UPDATE appel SET archive = TRUE WHERE id_appel = ?', [appel.id_appel]);
+  await ajouterHistorique(appel.id_appel, req.employe.id, 'archivage');
+  res.json({ ok: true });
+});
+
+// À FAIRE (Shaun) : filtres dans GET / (?statut=, ?priorite=, ?employe=, ?recherche=)
 
 export default router;

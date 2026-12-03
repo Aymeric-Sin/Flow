@@ -97,18 +97,32 @@ Comptes de test (mot de passe `flow1234`) :
 | GET | `/api/sante` | Vérifie que le serveur et MySQL répondent | ✅ |
 | POST | `/api/auth/login` | Connexion, retourne un jeton JWT | ✅ |
 | GET | `/api/appels` | Liste des appels non archivés | ✅ |
-| GET | `/api/appels/:id` | Détails d'un appel avec ses notes | ✅ |
-| GET | `/api/boites-vocales` | Liste des 4 boîtes vocales | ⏳ |
-| POST | `/api/appels` | Créer un appel | ⏳ |
-| PUT | `/api/appels/:id` | Modifier statut / priorité / motif | ⏳ |
-| PATCH | `/api/appels/:id/assigner` | Assigner ou transférer | ⏳ |
-| PATCH | `/api/appels/:id/archiver` | Archiver | ⏳ |
-| POST | `/api/appels/:id/notes` | Ajouter une note | ⏳ |
+| GET | `/api/appels/:id` | Détails d'un appel avec ses notes et son historique | ✅ |
+| GET | `/api/boites-vocales` | Liste des 4 boîtes vocales | ✅ |
+| POST | `/api/appels` | Créer un appel | ✅ |
+| PUT | `/api/appels/:id` | Modifier statut / priorité / motif | ✅ |
+| PATCH | `/api/appels/:id/assigner` | Assigner ou transférer | ✅ |
+| PATCH | `/api/appels/:id/archiver` | Archiver un appel terminé | ✅ |
+| POST | `/api/appels/:id/notes` | Ajouter une note | ✅ |
 | GET | `/api/tableau-de-bord` | Statistiques | ⏳ |
 | GET/POST/PUT | `/api/employes` | Gestion des employés (admin) | ⏳ |
 | PATCH | `/api/appelants/:id/bloquer` | Bloquer un numéro | ⏳ |
 
 ✅ fait · ⏳ à faire. Les routes `/api/appels` demandent d'être connecté (en-tête `Authorization: Bearer <jeton>`).
+
+### Corps des requêtes (JSON)
+
+| Route | Corps | Réponse |
+|---|---|---|
+| `POST /api/appels` | `{ telephone, motif, source, id_boite?, transcription?, priorite? }` — `source` : `boite_vocale` ou `reception` | `201` `{ id_appel }` |
+| `PUT /api/appels/:id` | `{ statut?, priorite?, motif? }` (seulement ce qui change) | `{ ok: true }` |
+| `PATCH /api/appels/:id/assigner` | `{ id_employe }` | `{ ok: true }` |
+| `PATCH /api/appels/:id/archiver` | (aucun) — l'appel doit être `termine` | `{ ok: true }` |
+| `POST /api/appels/:id/notes` | `{ contenu }` | `201` `{ id_note }` |
+
+Valeurs permises : `statut` = nouveau, en_cours, en_attente, termine · `priorite` = basse, normale, haute, urgente.
+Les erreurs reviennent en `{ erreur: "message" }` avec le code 400 (données invalides), 401 (non connecté) ou 404 (appel introuvable).
+Chaque changement de statut, de priorité, d'assignation, de note ou d'archivage ajoute une ligne dans `historique`.
 
 ## À faire
 
@@ -116,10 +130,10 @@ Les endroits à compléter sont marqués `À FAIRE` dans le code.
 
 **Backend**
 - [ ] Filtres et recherche dans `GET /api/appels` — Shaun
-- [ ] Historique dans `GET /api/appels/:id` — Aymeric
-- [ ] Créer, modifier, assigner, archiver un appel et ajouter une note (avec une ligne dans `historique` à chaque fois) — Aymeric
+- [x] Historique dans `GET /api/appels/:id` — Aymeric
+- [x] Créer, modifier, assigner, archiver un appel et ajouter une note (avec une ligne dans `historique` à chaque fois) — Aymeric
 - [ ] `GET /api/tableau-de-bord` — Shaun
-- [ ] `GET /api/boites-vocales` — Aymeric
+- [x] `GET /api/boites-vocales` — Aymeric
 - [ ] Gestion des employés et blocage des numéros (admin), middleware `verifierRole` — Shaun
 
 **Frontend**
