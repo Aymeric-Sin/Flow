@@ -8,12 +8,20 @@ export default function Connexion() {
 
   async function envoyer(e) {
     e.preventDefault();
+
+    // Validation : les deux champs sont obligatoires
+    if (!courriel.trim() || !motDePasse) {
+      setErreur('Le courriel et le mot de passe sont obligatoires');
+      return;
+    }
+
     try {
-      const { jeton } = await api('/auth/login', {
+      const { jeton, employe } = await api('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ courriel, motDePasse }),
       });
       localStorage.setItem('jeton', jeton);
+      localStorage.setItem('employe', JSON.stringify(employe));
       window.location.href = '/';
     } catch (err) {
       setErreur(err.message);

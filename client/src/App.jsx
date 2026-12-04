@@ -2,6 +2,8 @@ import { Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
 import Connexion from './pages/Connexion.jsx';
 import TableauDeBord from './pages/TableauDeBord.jsx';
 import ListeAppels from './pages/ListeAppels.jsx';
+import NouvelAppel from './pages/NouvelAppel.jsx';
+import FicheAppel from './pages/FicheAppel.jsx';
 
 export default function App() {
   const navigate = useNavigate();
@@ -9,6 +11,7 @@ export default function App() {
 
   function deconnexion() {
     localStorage.removeItem('jeton');
+    localStorage.removeItem('employe');
     navigate('/connexion');
   }
 
@@ -34,7 +37,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<TableauDeBord />} />
           <Route path="/appels" element={<ListeAppels />} />
-          {/* À FAIRE : page /appels/:id (fiche d'appel) */}
+          <Route path="/appels/nouveau" element={<NouvelAppel />} />
+          <Route path="/appels/:id" element={<FicheAppel />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>

@@ -12,3 +12,20 @@ th { background: #eef2f6; }
 .connexion { max-width: 300px; margin: 100px auto; display: flex; flex-direction: column; gap: 10px; }
 .connexion input, .connexion button { padding: 8px; }
 .erreur { color: #b00020; }
+
+/* Pages des appels : mise en page minimale (à améliorer, voir README) */
+.entete { display: flex; align-items: center; justify-content: space-between; }
+.bouton { padding: 8px 12px; background: #1f4e79; color: white; text-decoration: none; border-radius: 4px; }
+.filtres { display: flex; gap: 10px; margin: 12px 0; }
+.filtres input { flex: 1; padding: 8px; }
+.filtres select { padding: 8px; }
+.formulaire { max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
+.formulaire label { display: flex; flex-direction: column; gap: 4px; }
+.formulaire input, .formulaire select, .formulaire textarea { padding: 8px; font-family: inherit; }
+.formulaire button { padding: 10px; }
+.carte { background: white; padding: 12px 16px; margin-bottom: 16px; border: 1px solid #ddd; }
+.champs-appel { display: flex; gap: 16px; margin: 12px 0; }
+.champs-appel label { display: flex; flex-direction: column; gap: 4px; }
+.actions { display: flex; gap: 8px; }
+.ajout-note { display: flex; gap: 8px; }
+.ajout-note input { flex: 1; padding: 8px; }

@@ -35,20 +35,19 @@ flow/
 
 | Membre | Responsabilités |
 |---|---|
-| Aymeric Sin-Yan-Too | Base de données; backend des appels (création, modification, assignation, archivage, notes, historique); intégration |
-| Kelly-Ann Lessard | Frontend des appels : fiche d'appel, formulaire d'ajout, recherche et filtres |
-| Shaun Montebon | Tableau de bord (API + page); partie admin (employés, blocage des numéros, rôles); filtres côté backend |
-| Ensemble | Tests, rapport final, présentation |
+| Aymeric Sin-Yan-Too | Base de données; backend des appels (création, modification, assignation, archivage, notes, historique, suppression); tests de l'API; **pages des appels** (liste avec filtres, fiche d'appel, formulaire d'ajout, validation); intégration; captures « avant » et conduite du test utilisateur (Partie 3) |
+| Kelly-Ann Lessard | **Interface (UI) : le côté esthétique** de toute l'application (couleurs, mise en page, hiérarchie visuelle, page de connexion, libellés des statuts, format des dates); analyse UX et améliorations (Partie 3) |
+| Shaun Montebon | Tableau de bord (route + page), gestion des employés (routes + page), blocage des numéros, rôles (`verifierRole`); Kelly met ses pages en forme; conclusion de la Partie 3 |
+| Ensemble | Rapport final, présentation, justification orale |
 
-**Échéancier** (remise finale : 6 décembre)
+**Échéancier** (remise finale : dimanche 6 décembre)
 
-| Période | Étape | Responsable |
+| Date | Étape | Responsable |
 |---|---|---|
-| 27–28 nov. | Partie 1 : conception | Toute l'équipe |
-| 28 nov. – 2 déc. | Base de données, connexion et routes des appels | Aymeric |
-| 28 nov. – 3 déc. | Fiche d'appel, formulaire, recherche et filtres | Kelly-Ann |
-| 28 nov. – 3 déc. | Tableau de bord, filtres backend, partie admin | Shaun |
-| 4 – 6 déc. | Intégration, tests, rapport final | Toute l'équipe |
+| Jeudi 3 déc. | Routes des appels, suppression, tests et pages des appels (fait); pousser le travail en cours sur GitHub | Tout le monde |
+| Vendredi 4 déc. | Terminer ses parties et **intégrer** : l'application doit être utilisable vendredi soir | Tout le monde |
+| Samedi 5 déc. | Test avec un utilisateur, puis améliorations de l'interface | Aymeric (test), Kelly-Ann (améliorations) |
+| Dimanche 6 déc. | Dernières améliorations, rapport de la Partie 3, vérification du README et de `npm test`, remise | Tout le monde |
 
 ## Installation
 
@@ -82,6 +81,16 @@ npm install
 npm run dev              # http://localhost:5173
 ```
 
+### 4. Tests
+
+Avec MySQL démarré et la base créée (étape 1), dans le dossier `server` :
+
+```powershell
+npm test
+```
+
+Les tests appellent l'API et la vraie base. Ils créent leurs propres données et les suppriment à la fin.
+
 Comptes de test (mot de passe `flow1234`) :
 
 | Courriel | Rôle |
@@ -104,8 +113,11 @@ Comptes de test (mot de passe `flow1234`) :
 | PATCH | `/api/appels/:id/assigner` | Assigner ou transférer | ✅ |
 | PATCH | `/api/appels/:id/archiver` | Archiver un appel terminé | ✅ |
 | POST | `/api/appels/:id/notes` | Ajouter une note | ✅ |
+| DELETE | `/api/appels/:id` | Supprimer un appel (admin seulement) | ✅ |
+| DELETE | `/api/appels/:id/notes/:idNote` | Supprimer une note (son auteur ou un admin) | ✅ |
 | GET | `/api/tableau-de-bord` | Statistiques | ⏳ |
-| GET/POST/PUT | `/api/employes` | Gestion des employés (admin) | ⏳ |
+| GET | `/api/employes` | Liste des employés actifs (pour assigner un appel) | ✅ |
+| POST / PUT | `/api/employes` | Créer et modifier un employé (admin) | ⏳ |
 | PATCH | `/api/appelants/:id/bloquer` | Bloquer un numéro | ⏳ |
 
 ✅ fait · ⏳ à faire. Les routes `/api/appels` demandent d'être connecté (en-tête `Authorization: Bearer <jeton>`).
@@ -119,9 +131,12 @@ Comptes de test (mot de passe `flow1234`) :
 | `PATCH /api/appels/:id/assigner` | `{ id_employe }` | `{ ok: true }` |
 | `PATCH /api/appels/:id/archiver` | (aucun) — l'appel doit être `termine` | `{ ok: true }` |
 | `POST /api/appels/:id/notes` | `{ contenu }` | `201` `{ id_note }` |
+| `DELETE /api/appels/:id` | (aucun) — admin seulement, supprime aussi ses notes et son historique | `{ ok: true }` |
+| `DELETE /api/appels/:id/notes/:idNote` | (aucun) | `{ ok: true }` |
 
 Valeurs permises : `statut` = nouveau, en_cours, en_attente, termine · `priorite` = basse, normale, haute, urgente.
-Les erreurs reviennent en `{ erreur: "message" }` avec le code 400 (données invalides), 401 (non connecté) ou 404 (appel introuvable).
+Règles de validation (à reprendre dans les formulaires) : `telephone`, `motif` et `source` obligatoires à la création; le téléphone doit contenir au moins 10 chiffres; un appel ne peut être archivé que s'il est `termine`; une note ne peut pas être vide.
+Les erreurs reviennent en `{ erreur: "message" }` avec le code 400 (données invalides), 401 (non connecté), 403 (rôle insuffisant) ou 404 (introuvable).
 Chaque changement de statut, de priorité, d'assignation, de note ou d'archivage ajoute une ligne dans `historique`.
 
 ## À faire
@@ -129,15 +144,29 @@ Chaque changement de statut, de priorité, d'assignation, de note ou d'archivage
 Les endroits à compléter sont marqués `À FAIRE` dans le code.
 
 **Backend**
-- [ ] Filtres et recherche dans `GET /api/appels` — Shaun
+- [ ] (Optionnel) Filtres côté serveur dans `GET /api/appels` — Shaun. La liste filtre déjà dans le navigateur; à faire seulement si le temps le permet
 - [x] Historique dans `GET /api/appels/:id` — Aymeric
 - [x] Créer, modifier, assigner, archiver un appel et ajouter une note (avec une ligne dans `historique` à chaque fois) — Aymeric
 - [ ] `GET /api/tableau-de-bord` — Shaun
 - [x] `GET /api/boites-vocales` — Aymeric
-- [ ] Gestion des employés et blocage des numéros (admin), middleware `verifierRole` — Shaun
+- [x] Suppression d'un appel (admin) et d'une note — Aymeric
+- [x] Tests de l'API (`npm test`) — Aymeric
+- [ ] Gestion des employés (`POST` et `PUT` dans `routes/employes.js`, qui contient déjà le `GET`), blocage des numéros (admin), middleware `verifierRole` — Shaun
 
 **Frontend**
-- [ ] Page Tableau de bord — Shaun
-- [ ] Filtres et recherche sur la liste des appels — Kelly-Ann
-- [ ] Page Fiche d'appel (`/appels/:id`) : détails, transcription, notes, changement de statut — Kelly-Ann
-- [ ] Formulaire pour ajouter un appel — Kelly-Ann
+- [ ] Page Tableau de bord : logique et appels à l'API — Shaun; mise en forme — Kelly-Ann
+- [x] Recherche et filtres sur la liste des appels — Aymeric
+- [x] Page Fiche d'appel (`/appels/:id`) : détails, transcription, notes, historique, changement de statut — Aymeric
+- [x] Formulaire pour ajouter un appel — Aymeric
+- [x] Validation des formulaires (champs obligatoires, téléphone 10 chiffres, messages d'erreur visibles) — Aymeric
+- [x] Boutons sur la fiche d'appel : changer le statut, assigner, archiver, ajouter et supprimer une note, supprimer l'appel (admin) — Aymeric
+- [ ] Page de gestion des employés (admin) : logique et appels à l'API — Shaun; mise en forme — Kelly-Ann
+- [ ] **Style de l'application** : page de connexion, libellés des statuts et priorités (« En cours » au lieu de `en_cours`), format des dates, couleurs, hiérarchie visuelle. Les pages des appels n'ont qu'une mise en page minimale (`client/src/style.css`) — Kelly-Ann
+
+**Partie 3 (UX)**
+- [ ] Prendre des captures d'écran de l'état actuel (avant les améliorations) — Aymeric
+- [ ] Test avec un utilisateur : tâches demandées, difficultés, commentaires — Aymeric
+- [ ] Évaluation de la hiérarchie visuelle — Kelly-Ann
+- [ ] Améliorations selon les résultats du test, avec captures « après » — Kelly-Ann (aide de Shaun sur ses pages)
+- [ ] Conclusion : leçons apprises et améliorations futures — Shaun
+- [ ] Rapport final et justification orale — tout le monde

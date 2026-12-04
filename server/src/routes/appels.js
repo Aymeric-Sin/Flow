@@ -26,11 +26,24 @@ router.get('/', async (req, res) => {
 
 // GET /api/appels/:id : un appel avec ses notes et son historique
 router.get('/:id', async (req, res) => {
-  const [lignes] = await db.query('SELECT * FROM appel WHERE id_appel = ?', [req.params.id]);
+  const [lignes] = await db.query(
+    `SELECT a.*, ap.telephone, ap.nom_prefere, bv.nom AS boite_nom,
+            CONCAT(e.prenom, ' ', e.nom) AS employe_assigne
+     FROM appel a
+     JOIN appelant ap ON ap.id_appelant = a.id_appelant
+     LEFT JOIN boite_vocale bv ON bv.id_boite = a.id_boite
+     LEFT JOIN employe e ON e.id_employe = a.id_employe_assigne
+     WHERE a.id_appel = ?`,
+    [req.params.id]
+  );
   if (lignes.length === 0) return res.status(404).json({ erreur: 'Appel introuvable' });
 
   const [notes] = await db.query(
-    'SELECT * FROM note_suivi WHERE id_appel = ? ORDER BY date_creation',
+    `SELECT n.*, CONCAT(e.prenom, ' ', e.nom) AS employe
+     FROM note_suivi n
+     JOIN employe e ON e.id_employe = n.id_employe
+     WHERE n.id_appel = ?
+     ORDER BY n.date_creation, n.id_note`,
     [req.params.id]
   );
   const [historique] = await db.query(
@@ -54,6 +67,10 @@ router.post('/', async (req, res) => {
   }
   if (priorite && !PRIORITES.includes(priorite)) {
     return res.status(400).json({ erreur: 'Priorité invalide' });
+  }
+  // Un numéro de téléphone doit contenir au moins 10 chiffres (les tirets et espaces sont permis)
+  if (String(telephone).replace(/\D/g, '').length < 10) {
+    return res.status(400).json({ erreur: 'Numéro de téléphone invalide (10 chiffres minimum)' });
   }
 
   // L'appelant existe déjà ? Sinon on le crée (le téléphone est unique)
@@ -166,6 +183,39 @@ router.patch('/:id/archiver', async (req, res) => {
 
   await db.query('UPDATE appel SET archive = TRUE WHERE id_appel = ?', [appel.id_appel]);
   await ajouterHistorique(appel.id_appel, req.employe.id, 'archivage');
+  res.json({ ok: true });
+});
+
+// Supprimer un appel : réservé aux admins, pour les appels saisis par erreur
+// Les notes et l'historique de l'appel sont supprimés avec lui (cascade définie dans schema.sql)
+// En temps normal, on archive au lieu de supprimer.
+// DELETE /api/appels/:id
+router.delete('/:id', async (req, res) => {
+  // Vérification du rôle écrite ici pour l'instant ; Shaun pourra la remplacer par son middleware verifierRole('admin')
+  if (req.employe.role !== 'admin') {
+    return res.status(403).json({ erreur: 'Réservé aux administrateurs' });
+  }
+  const appel = await trouverAppel(req.params.id);
+  if (!appel) return res.status(404).json({ erreur: 'Appel introuvable' });
+
+  await db.query('DELETE FROM appel WHERE id_appel = ?', [appel.id_appel]);
+  res.json({ ok: true });
+});
+
+// Supprimer une note : son auteur ou un admin
+// DELETE /api/appels/:id/notes/:idNote
+router.delete('/:id/notes/:idNote', async (req, res) => {
+  const [notes] = await db.query(
+    'SELECT * FROM note_suivi WHERE id_note = ? AND id_appel = ?',
+    [req.params.idNote, req.params.id]
+  );
+  const note = notes[0];
+  if (!note) return res.status(404).json({ erreur: 'Note introuvable' });
+  if (note.id_employe !== req.employe.id && req.employe.role !== 'admin') {
+    return res.status(403).json({ erreur: 'Vous ne pouvez supprimer que vos propres notes' });
+  }
+
+  await db.query('DELETE FROM note_suivi WHERE id_note = ?', [note.id_note]);
   res.json({ ok: true });
 });
 
