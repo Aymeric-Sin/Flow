@@ -80,7 +80,7 @@ export default function FicheAppel() {
       <p><Link to="/appels">← Retour à la liste</Link></p>
       <h1>{appel.motif}</h1>
       {erreur && <p className="erreur">{erreur}</p>}
-      {appel.archive && <p>Cet appel est archivé.</p>}
+      {appel.archive ? <p>Cet appel est archivé.</p> : null}
 
       <section className="carte">
         <h2>Détails</h2>
