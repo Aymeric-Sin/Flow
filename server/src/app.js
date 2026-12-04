@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import db from './config/db.js';
+import { HTTP } from './constantes.js';
 import { verifierJeton } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import appelsRoutes from './routes/appels.js';
@@ -25,7 +26,7 @@ app.use('/api/employes', verifierJeton, employesRoutes);
 // Erreur inattendue (ex. MySQL arrêté)
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ erreur: 'Erreur serveur' });
+  res.status(HTTP.ERREUR_SERVEUR).json({ erreur: 'Erreur serveur' });
 });
 
 export default app;

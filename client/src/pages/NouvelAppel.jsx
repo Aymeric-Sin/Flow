@@ -1,31 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
+import { useApi } from '../hooks/useApi.js';
+import {
+  ROUTES, PRIORITE, PRIORITES, SOURCE, MOTIF_LONGUEUR_MAX, TRANSCRIPTION_LIGNES, TELEPHONE_MIN_CHIFFRES,
+} from '../constantes.js';
+import { telephoneValide } from '../utils.js';
 
 export default function NouvelAppel() {
   const navigate = useNavigate();
-  const [boites, setBoites] = useState([]);
+  const { donnees: boites, erreur: erreurBoites } = useApi('/boites-vocales', []);
 
   const [telephone, setTelephone] = useState('');
   const [motif, setMotif] = useState('');
-  const [source, setSource] = useState('reception');
+  const [source, setSource] = useState(SOURCE.RECEPTION);
   const [idBoite, setIdBoite] = useState('');
   const [transcription, setTranscription] = useState('');
-  const [priorite, setPriorite] = useState('normale');
+  const [priorite, setPriorite] = useState(PRIORITE.NORMALE);
 
   const [erreurs, setErreurs] = useState({}); // une erreur par champ
   const [erreurServeur, setErreurServeur] = useState('');
 
-  useEffect(() => {
-    api('/boites-vocales').then(setBoites).catch((err) => setErreurServeur(err.message));
-  }, []);
-
   // Validation : les mêmes règles que le serveur (voir README)
   function valider() {
     const e = {};
-    if (telephone.replace(/\D/g, '').length < 10) e.telephone = 'Numéro invalide (10 chiffres minimum)';
+    if (!telephoneValide(telephone)) e.telephone = `Numéro invalide (${TELEPHONE_MIN_CHIFFRES} chiffres minimum)`;
     if (!motif.trim()) e.motif = 'Le motif est obligatoire';
-    if (source === 'boite_vocale' && !idBoite) e.boite = 'Choisissez la boîte vocale';
+    if (source === SOURCE.BOITE_VOCALE && !idBoite) e.boite = 'Choisissez la boîte vocale';
     return e;
   }
 
@@ -44,12 +45,12 @@ export default function NouvelAppel() {
           telephone,
           motif,
           source,
-          id_boite: source === 'boite_vocale' ? Number(idBoite) : null,
+          id_boite: source === SOURCE.BOITE_VOCALE ? Number(idBoite) : null,
           transcription: transcription.trim() || null,
           priorite,
         }),
       });
-      navigate(`/appels/${id_appel}`);
+      navigate(ROUTES.APPEL(id_appel));
     } catch (err) {
       setErreurServeur(err.message);
     }
@@ -67,19 +68,19 @@ export default function NouvelAppel() {
 
         <label>
           Motif *
-          <input value={motif} onChange={(e) => setMotif(e.target.value)} placeholder="Ex. : demande de rendez-vous" maxLength={150} />
+          <input value={motif} onChange={(e) => setMotif(e.target.value)} placeholder="Ex. : demande de rendez-vous" maxLength={MOTIF_LONGUEUR_MAX} />
           {erreurs.motif && <span className="erreur">{erreurs.motif}</span>}
         </label>
 
         <label>
           Source
           <select value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="reception">Appel pris à la réception</option>
-            <option value="boite_vocale">Message d'une boîte vocale</option>
+            <option value={SOURCE.RECEPTION}>Appel pris à la réception</option>
+            <option value={SOURCE.BOITE_VOCALE}>Message d'une boîte vocale</option>
           </select>
         </label>
 
-        {source === 'boite_vocale' && (
+        {source === SOURCE.BOITE_VOCALE && (
           <label>
             Boîte vocale *
             <select value={idBoite} onChange={(e) => setIdBoite(e.target.value)}>
@@ -95,19 +96,16 @@ export default function NouvelAppel() {
         <label>
           Priorité
           <select value={priorite} onChange={(e) => setPriorite(e.target.value)}>
-            <option value="basse">basse</option>
-            <option value="normale">normale</option>
-            <option value="haute">haute</option>
-            <option value="urgente">urgente</option>
+            {PRIORITES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </label>
 
         <label>
           Transcription du message (facultatif)
-          <textarea rows="4" value={transcription} onChange={(e) => setTranscription(e.target.value)} />
+          <textarea rows={TRANSCRIPTION_LIGNES} value={transcription} onChange={(e) => setTranscription(e.target.value)} />
         </label>
 
-        {erreurServeur && <p className="erreur">{erreurServeur}</p>}
+        {(erreurServeur || erreurBoites) && <p className="erreur">{erreurServeur || erreurBoites}</p>}
         <button type="submit">Enregistrer l'appel</button>
       </form>
     </>

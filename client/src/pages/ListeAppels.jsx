@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api.js';
+import { useApi } from '../hooks/useApi.js';
+import { ROUTES, STATUTS, PRIORITES } from '../constantes.js';
+import { formaterDate } from '../utils.js';
+
+const NB_COLONNES = 6; // Reçu le, Téléphone, Motif, Statut, Priorité, Assigné à
 
 export default function ListeAppels() {
-  const [appels, setAppels] = useState([]);
-  const [erreur, setErreur] = useState('');
+  const { donnees: appels, erreur } = useApi('/appels', []);
 
   // Filtres (appliqués dans le navigateur, sur la liste déjà reçue)
   const [recherche, setRecherche] = useState('');
   const [statut, setStatut] = useState('');
   const [priorite, setPriorite] = useState('');
-
-  useEffect(() => {
-    api('/appels').then(setAppels).catch((err) => setErreur(err.message));
-  }, []);
 
   const texte = recherche.trim().toLowerCase();
   const appelsFiltres = appels.filter(
@@ -28,7 +27,7 @@ export default function ListeAppels() {
     <>
       <div className="entete">
         <h1>Appels</h1>
-        <Link to="/appels/nouveau" className="bouton">Nouvel appel</Link>
+        <Link to={ROUTES.NOUVEL_APPEL} className="bouton">Nouvel appel</Link>
       </div>
 
       <div className="filtres">
@@ -40,17 +39,11 @@ export default function ListeAppels() {
         />
         <select value={statut} onChange={(e) => setStatut(e.target.value)}>
           <option value="">Tous les statuts</option>
-          <option value="nouveau">nouveau</option>
-          <option value="en_cours">en_cours</option>
-          <option value="en_attente">en_attente</option>
-          <option value="termine">termine</option>
+          {STATUTS.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
         <select value={priorite} onChange={(e) => setPriorite(e.target.value)}>
           <option value="">Toutes les priorités</option>
-          <option value="basse">basse</option>
-          <option value="normale">normale</option>
-          <option value="haute">haute</option>
-          <option value="urgente">urgente</option>
+          {PRIORITES.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
       </div>
 
@@ -70,16 +63,16 @@ export default function ListeAppels() {
         <tbody>
           {appelsFiltres.map((a) => (
             <tr key={a.id_appel}>
-              <td>{new Date(a.date_reception).toLocaleString('fr-CA')}</td>
+              <td>{formaterDate(a.date_reception)}</td>
               <td>{a.telephone}</td>
-              <td><Link to={`/appels/${a.id_appel}`}>{a.motif}</Link></td>
+              <td><Link to={ROUTES.APPEL(a.id_appel)}>{a.motif}</Link></td>
               <td>{a.statut}</td>
               <td>{a.priorite}</td>
               <td>{a.employe_assigne || '—'}</td>
             </tr>
           ))}
           {appelsFiltres.length === 0 && (
-            <tr><td colSpan="6">Aucun appel</td></tr>
+            <tr><td colSpan={NB_COLONNES}>Aucun appel</td></tr>
           )}
         </tbody>
       </table>

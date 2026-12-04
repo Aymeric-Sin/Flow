@@ -4,23 +4,23 @@ import TableauDeBord from './pages/TableauDeBord.jsx';
 import ListeAppels from './pages/ListeAppels.jsx';
 import NouvelAppel from './pages/NouvelAppel.jsx';
 import FicheAppel from './pages/FicheAppel.jsx';
+import { ROUTES } from './constantes.js';
+import { estConnecte, terminerSession } from './session.js';
 
 export default function App() {
   const navigate = useNavigate();
-  const connecte = Boolean(localStorage.getItem('jeton'));
 
   function deconnexion() {
-    localStorage.removeItem('jeton');
-    localStorage.removeItem('employe');
-    navigate('/connexion');
+    terminerSession();
+    navigate(ROUTES.CONNEXION);
   }
 
   // Pas connecté : seulement la page de connexion
-  if (!connecte) {
+  if (!estConnecte()) {
     return (
       <Routes>
-        <Route path="/connexion" element={<Connexion />} />
-        <Route path="*" element={<Navigate to="/connexion" />} />
+        <Route path={ROUTES.CONNEXION} element={<Connexion />} />
+        <Route path="*" element={<Navigate to={ROUTES.CONNEXION} />} />
       </Routes>
     );
   }
@@ -29,17 +29,17 @@ export default function App() {
     <>
       <nav className="nav">
         <strong>Flow</strong>
-        <Link to="/">Tableau de bord</Link>
-        <Link to="/appels">Appels</Link>
+        <Link to={ROUTES.ACCUEIL}>Tableau de bord</Link>
+        <Link to={ROUTES.APPELS}>Appels</Link>
         <button onClick={deconnexion}>Déconnexion</button>
       </nav>
       <main>
         <Routes>
-          <Route path="/" element={<TableauDeBord />} />
-          <Route path="/appels" element={<ListeAppels />} />
-          <Route path="/appels/nouveau" element={<NouvelAppel />} />
-          <Route path="/appels/:id" element={<FicheAppel />} />
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path={ROUTES.ACCUEIL} element={<TableauDeBord />} />
+          <Route path={ROUTES.APPELS} element={<ListeAppels />} />
+          <Route path={ROUTES.NOUVEL_APPEL} element={<NouvelAppel />} />
+          <Route path={ROUTES.APPEL(':id')} element={<FicheAppel />} />
+          <Route path="*" element={<Navigate to={ROUTES.ACCUEIL} />} />
         </Routes>
       </main>
     </>

@@ -1,50 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, employeConnecte } from '../api.js';
+import { api } from '../api.js';
+import { employeConnecte } from '../session.js';
+import { useApi } from '../hooks/useApi.js';
+import { useAction } from '../hooks/useAction.js';
+import { ROUTES, ROLE_ADMIN, STATUT, STATUTS, PRIORITES } from '../constantes.js';
+import { formaterDate } from '../utils.js';
+
+// Envoie une requête avec un corps JSON
+const envoyer = (chemin, methode, corps) =>
+  api(chemin, { method: methode, body: JSON.stringify(corps) });
 
 export default function FicheAppel() {
   const { id } = useParams();
   const navigate = useNavigate();
   const moi = employeConnecte();
-  const estAdmin = moi.role === 'admin';
+  const estAdmin = moi.role === ROLE_ADMIN;
+  const chemin = `/appels/${id}`;
 
-  const [appel, setAppel] = useState(null);
-  const [employes, setEmployes] = useState([]);
+  const { donnees: appel, erreur: erreurAppel, charger } = useApi(chemin);
+  const { donnees: employes, erreur: erreurEmployes } = useApi('/employes', []);
+  const { executer, erreur: erreurAction, setErreur } = useAction(charger); // recharge l'appel après chaque action
   const [nouvelleNote, setNouvelleNote] = useState('');
-  const [erreur, setErreur] = useState('');
+  const erreur = erreurAction || erreurAppel || erreurEmployes;
 
-  // Charge l'appel (détails, notes et historique)
-  async function charger() {
-    try {
-      setAppel(await api(`/appels/${id}`));
-    } catch (err) {
-      setErreur(err.message);
-    }
-  }
-
-  useEffect(() => {
-    charger();
-    api('/employes').then(setEmployes).catch((err) => setErreur(err.message));
-  }, [id]);
-
-  // Exécute une action, puis recharge l'appel pour afficher le changement
-  async function executer(action) {
-    setErreur('');
-    try {
-      await action();
-      await charger();
-    } catch (err) {
-      setErreur(err.message);
-    }
-  }
-
-  const modifier = (champs) =>
-    executer(() => api(`/appels/${id}`, { method: 'PUT', body: JSON.stringify(champs) }));
-
+  const modifier = (champs) => executer(() => envoyer(chemin, 'PUT', champs));
   const assigner = (idEmploye) =>
-    executer(() => api(`/appels/${id}/assigner`, { method: 'PATCH', body: JSON.stringify({ id_employe: Number(idEmploye) }) }));
-
-  const archiver = () => executer(() => api(`/appels/${id}/archiver`, { method: 'PATCH' }));
+    executer(() => envoyer(`${chemin}/assigner`, 'PATCH', { id_employe: Number(idEmploye) }));
+  const archiver = () => executer(() => api(`${chemin}/archiver`, { method: 'PATCH' }));
 
   function ajouterNote(e) {
     e.preventDefault();
@@ -53,31 +36,29 @@ export default function FicheAppel() {
       return;
     }
     executer(async () => {
-      await api(`/appels/${id}/notes`, { method: 'POST', body: JSON.stringify({ contenu: nouvelleNote }) });
+      await envoyer(`${chemin}/notes`, 'POST', { contenu: nouvelleNote });
       setNouvelleNote('');
     });
   }
 
   function supprimerNote(idNote) {
     if (!confirm('Supprimer cette note ?')) return;
-    executer(() => api(`/appels/${id}/notes/${idNote}`, { method: 'DELETE' }));
+    executer(() => api(`${chemin}/notes/${idNote}`, { method: 'DELETE' }));
   }
 
-  async function supprimerAppel() {
+  function supprimerAppel() {
     if (!confirm('Supprimer définitivement cet appel, ses notes et son historique ?')) return;
-    try {
-      await api(`/appels/${id}`, { method: 'DELETE' });
-      navigate('/appels');
-    } catch (err) {
-      setErreur(err.message);
-    }
+    executer(async () => {
+      await api(chemin, { method: 'DELETE' });
+      navigate(ROUTES.APPELS);
+    }, false); // false : on quitte la page, pas besoin de recharger l'appel
   }
 
   if (!appel) return <p className={erreur ? 'erreur' : ''}>{erreur || 'Chargement…'}</p>;
 
   return (
     <>
-      <p><Link to="/appels">← Retour à la liste</Link></p>
+      <p><Link to={ROUTES.APPELS}>← Retour à la liste</Link></p>
       <h1>{appel.motif}</h1>
       {erreur && <p className="erreur">{erreur}</p>}
       {appel.archive ? <p>Cet appel est archivé.</p> : null}
@@ -85,7 +66,7 @@ export default function FicheAppel() {
       <section className="carte">
         <h2>Détails</h2>
         <p>Téléphone : {appel.telephone}{appel.nom_prefere && ` (${appel.nom_prefere})`}</p>
-        <p>Reçu le : {new Date(appel.date_reception).toLocaleString('fr-CA')}</p>
+        <p>Reçu le : {formaterDate(appel.date_reception)}</p>
         <p>Source : {appel.source}{appel.boite_nom && ` — ${appel.boite_nom}`}</p>
         <p>Transcription : {appel.transcription || '—'}</p>
 
@@ -93,19 +74,13 @@ export default function FicheAppel() {
           <label>
             Statut
             <select value={appel.statut} onChange={(e) => modifier({ statut: e.target.value })}>
-              <option value="nouveau">nouveau</option>
-              <option value="en_cours">en_cours</option>
-              <option value="en_attente">en_attente</option>
-              <option value="termine">termine</option>
+              {STATUTS.map((st) => <option key={st} value={st}>{st}</option>)}
             </select>
           </label>
           <label>
             Priorité
             <select value={appel.priorite} onChange={(e) => modifier({ priorite: e.target.value })}>
-              <option value="basse">basse</option>
-              <option value="normale">normale</option>
-              <option value="haute">haute</option>
-              <option value="urgente">urgente</option>
+              {PRIORITES.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
           <label>
@@ -120,7 +95,7 @@ export default function FicheAppel() {
         </div>
 
         <div className="actions">
-          {!appel.archive && appel.statut === 'termine' && (
+          {!appel.archive && appel.statut === STATUT.TERMINE && (
             <button onClick={archiver}>Archiver</button>
           )}
           {estAdmin && <button onClick={supprimerAppel}>Supprimer l'appel</button>}
@@ -133,7 +108,7 @@ export default function FicheAppel() {
         <ul>
           {appel.notes.map((n) => (
             <li key={n.id_note}>
-              {n.contenu} — {n.employe}, {new Date(n.date_creation).toLocaleString('fr-CA')}
+              {n.contenu} — {n.employe}, {formaterDate(n.date_creation)}
               {(estAdmin || n.id_employe === moi.id) && (
                 <button onClick={() => supprimerNote(n.id_note)}>Supprimer</button>
               )}
@@ -151,8 +126,8 @@ export default function FicheAppel() {
         <ul>
           {appel.historique.map((h) => (
             <li key={h.id_historique}>
-              {new Date(h.date_action).toLocaleString('fr-CA')} — {h.employe} : {h.action}
-              {h.nouvelle_valeur && ` (${h.ancienne_valeur ? h.ancienne_valeur + ' → ' : ''}${h.nouvelle_valeur})`}
+              {formaterDate(h.date_action)} — {h.employe} : {h.action}
+              {h.nouvelle_valeur && ` (${h.ancienne_valeur ? `${h.ancienne_valeur} → ` : ''}${h.nouvelle_valeur})`}
             </li>
           ))}
         </ul>

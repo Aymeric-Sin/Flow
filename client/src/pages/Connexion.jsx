@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { ROUTES } from '../constantes.js';
+import { enregistrerSession } from '../session.js';
 
 export default function Connexion() {
   const [courriel, setCourriel] = useState('');
@@ -20,9 +22,8 @@ export default function Connexion() {
         method: 'POST',
         body: JSON.stringify({ courriel, motDePasse }),
       });
-      localStorage.setItem('jeton', jeton);
-      localStorage.setItem('employe', JSON.stringify(employe));
-      window.location.href = '/';
+      enregistrerSession(jeton, employe);
+      window.location.href = ROUTES.ACCUEIL;
     } catch (err) {
       setErreur(err.message);
     }

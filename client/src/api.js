@@ -1,28 +1,25 @@
 // Petite fonction pour appeler l'API avec le jeton de connexion
-export async function api(chemin, options = {}) {
-  const jeton = localStorage.getItem('jeton');
+import { HTTP_NON_AUTORISE, ROUTES } from './constantes.js';
+import { lireJeton, terminerSession } from './session.js';
 
-  const reponse = await fetch('/api' + chemin, {
+export async function api(chemin, options = {}) {
+  const jeton = lireJeton();
+
+  const reponse = await fetch(`/api${chemin}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(jeton && { Authorization: 'Bearer ' + jeton }),
+      ...(jeton && { Authorization: `Bearer ${jeton}` }),
     },
   });
 
   // Jeton expiré ou invalide : retour à la page de connexion
-  if (reponse.status === 401 && jeton) {
-    localStorage.removeItem('jeton');
-    localStorage.removeItem('employe');
-    window.location.href = '/connexion';
+  if (reponse.status === HTTP_NON_AUTORISE && jeton) {
+    terminerSession();
+    window.location.href = ROUTES.CONNEXION;
   }
 
   const donnees = await reponse.json();
   if (!reponse.ok) throw new Error(donnees.erreur || 'Erreur');
   return donnees;
-}
-
-// Employé connecté ({ id, prenom, nom, role }), enregistré à la connexion
-export function employeConnecte() {
-  return JSON.parse(localStorage.getItem('employe') || '{}');
 }

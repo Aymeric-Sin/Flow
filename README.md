@@ -20,16 +20,28 @@ flow/
 ├── client/              # Frontend React (Vite)
 │   └── src/
 │       ├── pages/       # Une page par écran
-│       └── api.js       # Appels à l'API
+│       ├── hooks/       # useApi (charger des données), useAction (action + erreur + rechargement)
+│       ├── api.js       # Appels à l'API
+│       ├── session.js   # Jeton et employé connecté (localStorage)
+│       ├── constantes.js# Valeurs fixes (statuts, routes, limites...)
+│       └── utils.js     # formaterDate, telephoneValide
 ├── server/              # Backend Express
 │   └── src/
 │       ├── config/      # Connexion MySQL
 │       ├── middleware/  # Authentification JWT et rôles
-│       └── routes/      # Définition des routes /api/...
+│       ├── routes/      # Définition des routes /api/...
+│       └── constantes.js# Codes HTTP, statuts, rôles, actions, limites
 └── database/
     ├── schema.sql       # Création des 6 tables
     └── seed.sql         # Données de test
 ```
+
+## Conventions de code
+
+- **Pas de « magic numbers » ni de valeurs répétées en dur** : on utilise `server/src/constantes.js` et `client/src/constantes.js` (ex. `HTTP.INTROUVABLE` au lieu de `404`, `STATUT.TERMINE` au lieu de `'termine'`). Un nouveau nombre ou une nouvelle valeur fixe s'ajoute dans ces fichiers.
+- **Chaînes avec variables : gabarits avec accents graves** (`` `/appels/${id}` ``), jamais de guillemets `"..."` avec `${}` (ça ne fonctionne pas) ni de concaténation avec `+`.
+- **Hooks pour réutiliser la logique** : `useApi(chemin)` pour charger des données, `useAction(recharger)` pour une action qui modifie des données. Si une page répète le même code, on le met dans un hook (`client/src/hooks/`) ou dans `utils.js`.
+- Les dates s'affichent toujours avec `formaterDate()` (un seul endroit à changer).
 
 ## Équipe et répartition
 
