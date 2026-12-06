@@ -9,3 +9,8 @@ export function formaterDate(date) {
 export function telephoneValide(telephone) {
   return telephone.replace(/\D/g, '').length >= TELEPHONE_MIN_CHIFFRES;
 }
+
+// Nom d'employé pour une adresse : sans espaces ni accents (ex. « Julie Tremblay » -> « JulieTremblay »)
+export function nomPourUrl(texte) {
+  return texte.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '');
+}

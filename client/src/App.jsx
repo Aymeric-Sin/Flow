@@ -5,11 +5,13 @@ import ListeAppels from './pages/ListeAppels.jsx';
 import NouvelAppel from './pages/NouvelAppel.jsx';
 import FicheAppel from './pages/FicheAppel.jsx';
 import { ROUTES } from './constantes.js';
-import { estConnecte, terminerSession } from './session.js';
+import { estConnecte, terminerSession, employeConnecte } from './session.js';
+import { nomPourUrl } from './utils.js';
 import ListeEmployes from './pages/ListeEmployes.jsx';
 
 export default function App() {
   const navigate = useNavigate();
+  const moi = employeConnecte();
 
   function deconnexion() {
     terminerSession();
@@ -33,6 +35,7 @@ export default function App() {
           <img src="/flow-icon.png" alt="Flow" />
         </div>
         <Link to={ROUTES.ACCUEIL}>Tableau de bord</Link>
+        <Link to={ROUTES.APPELS_DE(nomPourUrl(`${moi.prenom}${moi.nom}`))}>Mes appels</Link>
         <Link to={ROUTES.APPELS}>Appels</Link>
         <Link to={ROUTES.EMPLOYES}>Employés</Link>
         <button onClick={deconnexion}>Déconnexion</button>

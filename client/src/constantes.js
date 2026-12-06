@@ -28,6 +28,7 @@ export const ROUTES = {
   CONNEXION: '/connexion',
   ACCUEIL: '/',
   APPELS: '/appels',
+  APPELS_DE: (nomSansEspaces) => `/appels?assigne=${nomSansEspaces}`, // appels assignés à un employé
   EMPLOYES: '/employes',
   NOUVEL_APPEL: '/appels/nouveau',
   APPEL: (id) => `/appels/${id}`,
