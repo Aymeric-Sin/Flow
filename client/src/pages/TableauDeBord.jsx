@@ -96,22 +96,20 @@ const GRADIENT_SOURCES = SOURCES.reduce(
       <section className="section-traitement">
         <h2>Appels à traiter</h2>
         <p>Les appels qui nécessitent une attention particulière.</p>
-
         <div className="grille-traitement">
-          <div className="carte-traitement urgent">
+          <Link to="/appels?priorite=urgente" className="carte-traitement urgent lien-statistique">
             <span>Appels urgents</span>
             <strong>{donnees.urgents ?? 0}</strong>
-          </div>
-
-          <div className="carte-traitement non-assigne">
+          </Link>
+          <Link to="/appels?statut=nouveau" className="carte-traitement non-assigne lien-statistique">
             <span>Appels non assignés</span>
             <strong>{donnees.non_assignes ?? 0}</strong>
-          </div>
-
-          <div className="carte-traitement attente">
+          </Link>
+          
+          <Link to="/appels?statut=en_attente" className="carte-traitement attente lien-statistique">
             <span>Appels en attente</span>
             <strong>{donnees.en_attente ?? 0}</strong>
-          </div>
+          </Link>
         </div>
       </section>
 
