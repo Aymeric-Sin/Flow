@@ -18,6 +18,7 @@ Projet SED2515 — Kelly-Ann Lessard, Aymeric Sin-Yan-Too et Shaun Montebon.
 ```
 flow/
 ├── client/              # Frontend React (Vite)
+│   └── public/
 │   └── src/
 │       ├── pages/       # Une page par écran
 │       ├── hooks/       # useApi (charger des données), useAction (action + erreur + rechargement)
@@ -166,19 +167,20 @@ Les endroits à compléter sont marqués `À FAIRE` dans le code.
 - [ ] Gestion des employés (`POST` et `PUT` dans `routes/employes.js`, qui contient déjà le `GET`), blocage des numéros (admin), middleware `verifierRole` — Shaun
 
 **Frontend**
-- [ ] Page Tableau de bord : logique et appels à l'API — Shaun; mise en forme — Kelly-Ann
+- [x] Page Tableau de bord : logique et appels à l'API — Shaun; mise en forme — Kelly-Ann
 - [x] Recherche et filtres sur la liste des appels — Aymeric
 - [x] Page Fiche d'appel (`/appels/:id`) : détails, transcription, notes, historique, changement de statut — Aymeric
 - [x] Formulaire pour ajouter un appel — Aymeric
 - [x] Validation des formulaires (champs obligatoires, téléphone 10 chiffres, messages d'erreur visibles) — Aymeric
 - [x] Boutons sur la fiche d'appel : changer le statut, assigner, archiver, ajouter et supprimer une note, supprimer l'appel (admin) — Aymeric
-- [ ] Page de gestion des employés (admin) : logique et appels à l'API — Shaun; mise en forme — Kelly-Ann
-- [ ] **Style de l'application** : page de connexion, libellés des statuts et priorités (« En cours » au lieu de `en_cours`), format des dates, couleurs, hiérarchie visuelle. Les pages des appels n'ont qu'une mise en page minimale (`client/src/style.css`) — Kelly-Ann
+- [ ] Page de gestion des employés (admin) : logique et appels à l'API — Shaun
+- [x] Mise en forme de la page de gestion des employés — Kelly-Ann
+- [x] **Style de l'application** : page de connexion, libellés des statuts et priorités (« En cours » au lieu de `en_cours`), format des dates, couleurs, hiérarchie visuelle. Les pages des appels n'ont qu'une mise en page minimale (`client/src/style.css`) — Kelly-Ann
 
 **Partie 3 (UX)**
 - [ ] Prendre des captures d'écran de l'état actuel (avant les améliorations) — Aymeric
-- [ ] Test avec un utilisateur : tâches demandées, difficultés, commentaires — Aymeric
-- [ ] Évaluation de la hiérarchie visuelle — Kelly-Ann
-- [ ] Améliorations selon les résultats du test, avec captures « après » — Kelly-Ann (aide de Shaun sur ses pages)
+- [x] Test avec un utilisateur : tâches demandées, difficultés, commentaires — Aymeric
+- [x] Évaluation de la hiérarchie visuelle — Kelly-Ann
+- [x] Améliorations selon les résultats du test, avec captures « après » — Kelly-Ann (aide de Shaun sur ses pages)
 - [ ] Conclusion : leçons apprises et améliorations futures — Shaun
 - [ ] Rapport final et justification orale — tout le monde
