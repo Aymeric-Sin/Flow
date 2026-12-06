@@ -58,80 +58,244 @@ export default function FicheAppel() {
 
   return (
     <>
-      <p><Link to={ROUTES.APPELS}>← Retour à la liste</Link></p>
-      <h1>{appel.motif}</h1>
+      
+<div className="entete entete-appel">
+  <div>
+    <Link to={ROUTES.APPELS} className="retour-appels">
+      ← Retour aux appels
+    </Link>
+    <h1>{appel.motif}</h1>
+    <p className="sous-titre-appel">
+      Appel reçu le {formaterDate(appel.date_reception)}
+    </p>
+  </div>
+
+  <div className="badges-appel">
+    {Boolean(appel.archive) ? (
+      <span className="badge-statut">Archivé</span>
+    ) : (
+      <span className={`badge-statut statut-${appel.statut}`}>
+        {appel.statut === 'en_cours' ? 'En cours' :
+         appel.statut === 'en_attente' ? 'En attente' :
+         appel.statut === 'termine' ? 'Terminé' : 'Nouveau'}
+      </span>
+    )}
+
+    <span className={`badge-priorite priorite-${appel.priorite}`}>
+      {appel.priorite.charAt(0).toUpperCase() + appel.priorite.slice(1)}
+    </span>
+  </div>
+</div>
+
       {erreur && <p className="erreur">{erreur}</p>}
-      {appel.archive ? <p>Cet appel est archivé.</p> : null}
 
-      <section className="carte">
-        <h2>Détails</h2>
-        <p>Téléphone : {appel.telephone}{appel.nom_prefere && ` (${appel.nom_prefere})`}</p>
-        <p>Reçu le : {formaterDate(appel.date_reception)}</p>
-        <p>Source : {appel.source}{appel.boite_nom && ` — ${appel.boite_nom}`}</p>
-        <p>Transcription : {appel.transcription || '—'}</p>
+      
+<section className="carte carte-informations">
+  <h2>Informations générales</h2>
 
-        <div className="champs-appel">
-          <label>
-            Statut
-            <select value={appel.statut} onChange={(e) => modifier({ statut: e.target.value })}>
-              {STATUTS.map((st) => <option key={st} value={st}>{st}</option>)}
-            </select>
-          </label>
-          <label>
-            Priorité
-            <select value={appel.priorite} onChange={(e) => modifier({ priorite: e.target.value })}>
-              {PRIORITES.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
-          </label>
-          <label>
-            Assigné à
-            <select value={appel.id_employe_assigne || ''} onChange={(e) => assigner(e.target.value)}>
-              {!appel.id_employe_assigne && <option value="">Personne</option>}
-              {employes.map((emp) => (
-                <option key={emp.id_employe} value={emp.id_employe}>{emp.prenom} {emp.nom}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+  <div className="grille-informations">
+    <div className="information-item">
+      <span>Téléphone</span>
+      <strong>{appel.telephone}</strong>
+    </div>
 
-        <div className="actions">
-          {!appel.archive && appel.statut === STATUT.TERMINE && (
-            <button onClick={archiver}>Archiver</button>
+    <div className="information-item">
+      <span>Nom préféré</span>
+      <strong>{appel.nom_prefere || 'Non renseigné'}</strong>
+    </div>
+
+    <div className="information-item">
+      <span>Date de réception</span>
+      <strong>{formaterDate(appel.date_reception)}</strong>
+    </div>
+
+    <div className="information-item">
+      <span>Source</span>
+      <strong>
+        {appel.source === 'boite_vocale' ? 'Boîte vocale' : 'Réception'}
+        {appel.boite_nom && ` — ${appel.boite_nom}`}
+      </strong>
+    </div>
+  </div>
+
+  <div className="transcription">
+    <h3>Transcription de l'appel</h3>
+    <p>
+      {appel.transcription || 'Aucune transcription disponible.'}
+    </p>
+  </div>
+</section>
+
+
+      
+<section className="carte carte-gestion">
+  <h2>Gestion de l'appel</h2>
+
+  <div className="grille-gestion">
+    <label className="champ-gestion">
+      <span>Statut</span>
+      <select
+        value={appel.statut}
+        onChange={(e) => modifier({ statut: e.target.value })}
+      >
+        {STATUTS.map((statut) => (
+          <option key={statut} value={statut}>
+            {{
+              nouveau: 'Nouveau',
+              en_cours: 'En cours',
+              en_attente: 'En attente',
+              termine: 'Terminé',
+            }[statut] || statut}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label className="champ-gestion">
+      <span>Priorité</span>
+      <select
+        value={appel.priorite}
+        onChange={(e) => modifier({ priorite: e.target.value })}
+      >
+        {PRIORITES.map((priorite) => (
+          <option key={priorite} value={priorite}>
+            {{
+              basse: 'Basse',
+              normale: 'Normale',
+              haute: 'Haute',
+              urgente: 'Urgente',
+            }[priorite] || priorite}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label className="champ-gestion">
+      <span>Assigné à</span>
+      <select
+        value={appel.id_employe_assigne || ''}
+        onChange={(e) => assigner(e.target.value)}
+      >
+        <option value="">Non assigné</option>
+        {employes.map((employe) => (
+          <option key={employe.id_employe} value={employe.id_employe}>
+            {employe.prenom} {employe.nom}
+          </option>
+        ))}
+      </select>
+    </label>
+  </div>
+
+  <div className="actions-gestion">
+    {!appel.archive && appel.statut === STATUT.TERMINE && (
+      <button onClick={archiver}>
+        Archiver l'appel
+      </button>
+    )}
+
+    {estAdmin && (
+      <button onClick={supprimerAppel}>
+        Supprimer l'appel
+      </button>
+    )}
+  </div>
+</section>
+
+
+      
+<section className="carte carte-notes">
+  <div className="entete-notes">
+    <div>
+      <h2>Notes de suivi</h2>
+      <p>Historique des notes ajoutées à cet appel.</p>
+    </div>
+    <span className="nombre-notes">
+      {appel.notes.length} {appel.notes.length === 1 ? 'note' : 'notes'}
+    </span>
+  </div>
+
+  {appel.notes.length === 0 ? (
+    <p className="aucune-note">Aucune note pour le moment.</p>
+  ) : (
+    <div className="liste-notes">
+      {appel.notes.map((n) => (
+        <div className="note-item" key={n.id_note}>
+          <div className="note-contenu">
+            <p>{n.contenu}</p>
+            <small>
+              {n.employe} · {formaterDate(n.date_creation)}
+            </small>
+          </div>
+
+          {(estAdmin || n.id_employe === moi.id) && (
+            <button
+              className="bouton-supprimer-note"
+              onClick={() => supprimerNote(n.id_note)}
+            >
+              Supprimer
+            </button>
           )}
-          {estAdmin && <button onClick={supprimerAppel}>Supprimer l'appel</button>}
         </div>
-      </section>
+      ))}
+    </div>
+  )}
 
-      <section className="carte">
-        <h2>Notes de suivi</h2>
-        {appel.notes.length === 0 && <p>Aucune note.</p>}
-        <ul>
-          {appel.notes.map((n) => (
-            <li key={n.id_note}>
-              {n.contenu} — {n.employe}, {formaterDate(n.date_creation)}
-              {(estAdmin || n.id_employe === moi.id) && (
-                <button onClick={() => supprimerNote(n.id_note)}>Supprimer</button>
-              )}
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={ajouterNote} className="ajout-note">
-          <input value={nouvelleNote} onChange={(e) => setNouvelleNote(e.target.value)} placeholder="Ajouter une note" />
-          <button type="submit">Ajouter</button>
-        </form>
-      </section>
+  <form onSubmit={ajouterNote} className="ajout-note">
+    <input
+      value={nouvelleNote}
+      onChange={(e) => setNouvelleNote(e.target.value)}
+      placeholder="Écrire une nouvelle note..."
+    />
+    <button type="submit">Ajouter une note</button>
+  </form>
+</section>
 
-      <section className="carte">
-        <h2>Historique</h2>
-        <ul>
-          {appel.historique.map((h) => (
-            <li key={h.id_historique}>
-              {formaterDate(h.date_action)} — {h.employe} : {h.action}
-              {h.nouvelle_valeur && ` (${h.ancienne_valeur ? `${h.ancienne_valeur} → ` : ''}${h.nouvelle_valeur})`}
-            </li>
-          ))}
-        </ul>
-      </section>
+
+      
+<section className="carte carte-historique">
+  <div className="entete-historique">
+    <div>
+      <h2>Historique des interventions</h2>
+      <p>Suivi des modifications apportées à cet appel.</p>
+    </div>
+    <span className="nombre-notes">
+      {appel.historique.length} {appel.historique.length === 1 ? 'intervention' : 'interventions'}
+    </span>
+  </div>
+
+  {appel.historique.length === 0 ? (
+    <p className="aucune-note">Aucune intervention enregistrée.</p>
+  ) : (
+    <div className="liste-historique">
+      {appel.historique.map((h) => (
+        <div className="historique-item" key={h.id_historique}>
+          <div className="historique-indicateur"></div>
+
+          <div className="historique-contenu">
+            <strong>{h.action}</strong>
+
+            <p>
+              {formaterDate(h.date_action)} · {h.employe}
+            </p>
+
+            {h.nouvelle_valeur && (
+              <div className="historique-valeur">
+                {h.ancienne_valeur && (
+                  <span>{h.ancienne_valeur}</span>
+                )}
+
+                {h.ancienne_valeur && <span className="fleche-historique">→</span>}
+
+                <strong>{h.nouvelle_valeur}</strong>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
     </>
   );
 }

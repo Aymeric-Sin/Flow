@@ -31,7 +31,9 @@ export default function Connexion() {
 
   return (
     <form className="connexion" onSubmit={envoyer}>
-      <h1>Flow</h1>
+      <div className="connexion-logo">
+        <img src="/flow-logo.png" alt="Flow" />
+      </div>
       <input type="email" placeholder="Courriel" value={courriel} onChange={(e) => setCourriel(e.target.value)} />
       <input type="password" placeholder="Mot de passe" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
       {erreur && <p className="erreur">{erreur}</p>}

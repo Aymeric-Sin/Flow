@@ -6,6 +6,7 @@ import NouvelAppel from './pages/NouvelAppel.jsx';
 import FicheAppel from './pages/FicheAppel.jsx';
 import { ROUTES } from './constantes.js';
 import { estConnecte, terminerSession } from './session.js';
+import ListeEmployes from './pages/ListeEmployes.jsx';
 
 export default function App() {
   const navigate = useNavigate();
@@ -28,17 +29,22 @@ export default function App() {
   return (
     <>
       <nav className="nav">
-        <strong>Flow</strong>
+        <div className="logo-flow">
+          <img src="/flow-icon.png" alt="Flow" />
+        </div>
         <Link to={ROUTES.ACCUEIL}>Tableau de bord</Link>
         <Link to={ROUTES.APPELS}>Appels</Link>
+        <Link to={ROUTES.EMPLOYES}>Employés</Link>
         <button onClick={deconnexion}>Déconnexion</button>
       </nav>
+
       <main>
         <Routes>
           <Route path={ROUTES.ACCUEIL} element={<TableauDeBord />} />
           <Route path={ROUTES.APPELS} element={<ListeAppels />} />
           <Route path={ROUTES.NOUVEL_APPEL} element={<NouvelAppel />} />
           <Route path={ROUTES.APPEL(':id')} element={<FicheAppel />} />
+          <Route path={ROUTES.EMPLOYES} element={<ListeEmployes />} />
           <Route path="*" element={<Navigate to={ROUTES.ACCUEIL} />} />
         </Routes>
       </main>

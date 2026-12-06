@@ -1,31 +1,1173 @@
-body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #f6f7f9; }
-main { padding: 24px; }
 
-.nav { display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: #1f4e79; color: white; }
-.nav a { color: white; text-decoration: none; }
-.nav button { margin-left: auto; }
+/* =========================================
+   FLOW — STYLE DE L'APPLICATION
+   Clinique des femmes de l'Outaouais
+========================================= */
 
-table { width: 100%; border-collapse: collapse; background: white; }
-th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
-th { background: #eef2f6; }
+:root {
+  /* Couleurs principales */
+  --primary: #484C9C;
+  --primary-dark: #383B80;
+  --primary-light: #E9EAF7;
+  --accent: #45BBD5;
+  --accent-light: #E5F6FA;
 
-.connexion { max-width: 300px; margin: 100px auto; display: flex; flex-direction: column; gap: 10px; }
-.connexion input, .connexion button { padding: 8px; }
-.erreur { color: #b00020; }
+  /* Couleurs neutres */
+  --background: #F5F6FA;
+  --surface: #FFFFFF;
+  --border: #E3E5EC;
+  --text: #343744;
+  --text-muted: #737887;
 
-/* Pages des appels : mise en page minimale (à améliorer, voir README) */
-.entete { display: flex; align-items: center; justify-content: space-between; }
-.bouton { padding: 8px 12px; background: #1f4e79; color: white; text-decoration: none; border-radius: 4px; }
-.filtres { display: flex; gap: 10px; margin: 12px 0; }
-.filtres input { flex: 1; padding: 8px; }
-.filtres select { padding: 8px; }
-.formulaire { max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
-.formulaire label { display: flex; flex-direction: column; gap: 4px; }
-.formulaire input, .formulaire select, .formulaire textarea { padding: 8px; font-family: inherit; }
-.formulaire button { padding: 10px; }
-.carte { background: white; padding: 12px 16px; margin-bottom: 16px; border: 1px solid #ddd; }
-.champs-appel { display: flex; gap: 16px; margin: 12px 0; }
-.champs-appel label { display: flex; flex-direction: column; gap: 4px; }
-.actions { display: flex; gap: 8px; }
-.ajout-note { display: flex; gap: 8px; }
-.ajout-note input { flex: 1; padding: 8px; }
+  /* Couleurs des messages */
+  --success: #3B8066;
+  --warning: #B77B32;
+  --danger: #B94D5A;
+
+  /* Formes et ombres */
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(40, 44, 80, 0.06);
+}
+
+/* Styles généraux */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 40px;
+}
+
+h1, h2, h3 {
+  color: var(--text);
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 24px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+p {
+  color: var(--text-muted);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+/* Barre de navigation */
+
+.nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 16px 32px;
+  background: var(--primary);
+  color: white;
+  box-shadow: var(--shadow);
+}
+
+.nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.nav a:hover {
+  opacity: 0.8;
+}
+
+.nav button {
+  margin-left: auto;
+}
+.logo-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.logo-flow img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Boutons */
+
+button,
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover,
+.bouton:hover {
+  background: var(--primary-dark);
+  color: white;
+  text-decoration: none;
+}
+
+button:active,
+.bouton:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tableaux */
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+th, td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+td {
+  font-size: 14px;
+}
+
+tbody tr:hover {
+  background: #F8F9FC;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Page de connexion */
+
+.connexion {
+  width: 100%;
+  max-width: 380px;
+  margin: 100px auto;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.connexion-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.connexion-logo img {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+
+.connexion h1 {
+  text-align: center;
+}
+
+.connexion input,
+.connexion button {
+  width: 100%;
+  padding: 12px;
+}
+
+.erreur {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+/* Page des appels */
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filtres {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.filtres input {
+  flex: 1;
+  min-width: 150px;
+  padding: 11px 14px;
+}
+
+.filtres select {
+  min-width: 160px;
+  padding: 11px 14px;
+}
+
+/* Formulaires */
+
+.formulaire {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formulaire label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+input,
+select {
+  min-height: 42px;
+  padding: 10px 12px;
+}
+
+textarea {
+  padding: 12px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #A0A4AF;
+}
+
+.formulaire button {
+  padding: 12px;
+}
+
+/* Détails des appels et cartes */
+
+.carte {
+  background: var(--surface);
+  padding: 20px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.champs-appel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 18px 0;
+}
+
+.champs-appel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ajout-note {
+  display: flex;
+  gap: 10px;
+}
+
+.ajout-note input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 768px) {
+  main {
+    padding: 24px 16px;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+
+  .entete {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filtres {
+    flex-direction: column;
+  }
+
+  .filtres input,
+  .filtres select {
+    width: 100%;
+  }
+
+  .champs-appel {
+    flex-direction: column;
+  }
+
+  .ajout-note {
+    flex-direction: column;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .connexion {
+    margin: 50px auto;
+    padding: 24px;
+  }
+}
+
+/* Badges des statuts */
+
+.badge-statut,
+.badge-priorite {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Couleurs des statuts */
+
+.statut-nouveau {
+  background: #E9EAF7;
+  color: #484C9C;
+}
+
+.statut-en_cours {
+  background: #E5F6FA;
+  color: #237E96;
+}
+
+.statut-en_attente {
+  background: #FFF2DF;
+  color: #98651E;
+}
+
+.statut-termine {
+  background: #E5F2EC;
+  color: #347457;
+}
+
+/* Couleurs des priorités */
+
+.priorite-basse {
+  background: #EDF0F3;
+  color: #626B78;
+}
+
+.priorite-normale {
+  background: #E9EAF7;
+  color: #484C9C;
+}
+
+.priorite-haute {
+  background: #FFF2DF;
+  color: #98651E;
+}
+
+.priorite-urgente {
+  background: #FBE8E9;
+  color: #AD3F4A;
+}
+
+
+/* Cartes du tableau de bord */
+
+.grille-statistiques {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.statistique {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+
+/* Cartes du tableau de bord cliquables */
+.lien-statistique {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lien-statistique:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(40, 44, 80, 0.12);
+}
+
+.lien-statistique:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.statistique h2 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.statistique-nombre {
+  margin: 14px 0 0;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.statistique-nouveau {
+  border-left-color: var(--primary);
+}
+
+.statistique-cours {
+  border-left-color: var(--accent);
+}
+
+.statistique-attente {
+  border-left-color: var(--warning);
+}
+
+.statistique-urgent {
+  border-left-color: var(--danger);
+}
+
+.statistique-termine {
+  border-left-color: var(--success);
+}
+
+@media (max-width: 768px) {
+  .grille-statistiques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Badges des rôles des employés */
+
+.badge-role {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-admin {
+  background: #E9EAF7;
+  color: #484C9C;
+}
+
+.role-receptionniste {
+  background: #E5F6FA;
+  color: #237E96;
+}
+
+.role-intervenante {
+  background: #E5F2EC;
+  color: #347457;
+}
+
+/* Section des appels à traiter */
+
+.section-traitement {
+  margin-top: 35px;
+}
+
+.section-traitement h2 {
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.section-traitement > p {
+  margin-top: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.grille-traitement {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.carte-traitement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.carte-traitement span {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.carte-traitement strong {
+  font-size: 28px;
+  color: var(--text);
+}
+
+.carte-traitement.urgent {
+  border-left-color: var(--danger);
+}
+
+.carte-traitement.non-assigne {
+  border-left-color: var(--primary);
+}
+
+.carte-traitement.attente {
+  border-left-color: var(--warning);
+}
+
+@media (max-width: 768px) {
+  .grille-traitement {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Section des appels par source */
+
+.section-sources {
+  margin-top: 35px;
+}
+
+.section-sources h2 {
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.section-sources > p {
+  margin-top: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.carte-sources {
+  margin-top: 20px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.source-ligne {
+  margin-bottom: 22px;
+}
+
+.source-ligne:last-child {
+  margin-bottom: 0;
+}
+
+.source-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+}
+
+.source-entete span {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.source-entete strong {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.source-barre-fond {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  background: var(--background);
+  border-radius: 20px;
+}
+
+.source-barre {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* Graphique circulaire des appels par source */
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 65px;
+  padding: 35px;
+}
+
+.donut-chart {
+  width: 230px;
+  height: 230px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.donut-centre {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-centre strong {
+  font-size: 36px;
+  color: var(--text);
+}
+
+.donut-centre span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.donut-legende {
+  width: 100%;
+  max-width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.legende-ligne {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.legende-couleur {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.legende-nom {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.legende-ligne strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.legende-pourcentage {
+  min-width: 42px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .donut-layout {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .donut-chart {
+    width: 200px;
+    height: 200px;
+  }
+
+  .donut-centre {
+    width: 125px;
+    height: 125px;
+  }
+}
+
+/* En-tête de la fiche d'appel */
+
+.entete-appel {
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.retour-appels {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.retour-appels:hover {
+  text-decoration: underline;
+}
+
+.sous-titre-appel {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.badges-appel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.badges-appel .badge-statut,
+.badges-appel .badge-priorite {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* Informations générales de la fiche d'appel */
+
+.carte-informations {
+  margin-bottom: 24px;
+}
+
+.grille-informations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.information-item {
+  padding: 14px 16px;
+  background: var(--background);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.information-item span {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.information-item strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.transcription {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--primary-light);
+  border-radius: var(--radius);
+  border-left: 4px solid var(--primary);
+}
+
+.transcription h3 {
+  margin: 0 0 10px;
+  color: var(--primary-dark);
+  font-size: 15px;
+}
+
+.transcription p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 768px) {
+  .grille-informations {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Gestion de l'appel */
+.carte-gestion {
+  margin-bottom: 24px;
+}
+
+.grille-gestion {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.champ-gestion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.champ-gestion span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.champ-gestion select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.champ-gestion select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.actions-gestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .grille-gestion {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Notes de suivi */
+.carte-notes {
+  margin-bottom: 24px;
+}
+
+.entete-notes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.entete-notes h2 {
+  margin-bottom: 6px;
+}
+
+.entete-notes p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.nombre-notes {
+  padding: 6px 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.liste-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.note-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.note-contenu {
+  min-width: 0;
+}
+
+.note-contenu p {
+  margin: 0 0 10px;
+  color: var(--text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.note-contenu small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.bouton-supprimer-note {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bouton-supprimer-note:hover {
+  background: #FBE8E9;
+}
+
+.aucune-note {
+  padding: 20px;
+  background: var(--background);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.ajout-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.ajout-note input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .note-item {
+    flex-direction: column;
+  }
+
+  .ajout-note {
+    flex-direction: column;
+  }
+
+  .ajout-note button {
+    width: 100%;
+  }
+}
+
+/* Historique des interventions */
+.carte-historique {
+  margin-bottom: 24px;
+}
+
+.entete-historique {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.entete-historique h2 {
+  margin-bottom: 6px;
+}
+
+.entete-historique p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.liste-historique {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.historique-item {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 24px;
+  position: relative;
+}
+
+.historique-indicateur {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin-top: 5px;
+  background: var(--accent);
+  border: 3px solid var(--accent-light);
+  border-radius: 50%;
+  position: relative;
+}
+
+.historique-item:not(:last-child) .historique-indicateur::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 2px;
+  width: 2px;
+  height: 55px;
+  background: var(--border);
+}
+
+.historique-contenu {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.historique-contenu > strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.historique-contenu p {
+  margin: 7px 0 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.historique-valeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.historique-valeur span:first-child {
+  color: var(--text-muted);
+}
+
+.fleche-historique {
+  color: var(--text-muted);
+}
+
+.historique-valeur strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .entete-historique {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -28,6 +28,7 @@ export const ROUTES = {
   CONNEXION: '/connexion',
   ACCUEIL: '/',
   APPELS: '/appels',
+  EMPLOYES: '/employes',
   NOUVEL_APPEL: '/appels/nouveau',
   APPEL: (id) => `/appels/${id}`,
 };
