@@ -1,3 +1,4 @@
+import { ROUTES, ASSIGNE_PERSONNE } from '../constantes.js';
 
 import { useApi } from '../hooks/useApi.js';
 import { Link } from 'react-router-dom';
@@ -101,7 +102,7 @@ const GRADIENT_SOURCES = SOURCES.reduce(
             <span>Appels urgents</span>
             <strong>{donnees.urgents ?? 0}</strong>
           </Link>
-          <Link to="/appels?statut=nouveau" className="carte-traitement non-assigne lien-statistique">
+          <Link to={ROUTES.APPELS_DE(ASSIGNE_PERSONNE)} className="carte-traitement non-assigne lien-statistique">
             <span>Appels non assignés</span>
             <strong>{donnees.non_assignes ?? 0}</strong>
           </Link>

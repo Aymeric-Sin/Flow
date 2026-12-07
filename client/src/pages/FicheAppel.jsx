@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { employeConnecte } from '../session.js';
 import { useApi } from '../hooks/useApi.js';
 import { useAction } from '../hooks/useAction.js';
-import { ROUTES, ROLE_ADMIN, STATUT, STATUTS, PRIORITES } from '../constantes.js';
+import { ROUTES, ROLE_ADMIN, STATUT, STATUTS, PRIORITES, LIBELLES } from '../constantes.js';
 import { formaterDate } from '../utils.js';
 
 // Envoie une requête avec un corps JSON
@@ -272,7 +272,7 @@ export default function FicheAppel() {
           <div className="historique-indicateur"></div>
 
           <div className="historique-contenu">
-            <strong>{h.action}</strong>
+            <strong>{LIBELLES[h.action] || h.action}</strong>
 
             <p>
               {formaterDate(h.date_action)} · {h.employe}
@@ -281,12 +281,12 @@ export default function FicheAppel() {
             {h.nouvelle_valeur && (
               <div className="historique-valeur">
                 {h.ancienne_valeur && (
-                  <span>{h.ancienne_valeur}</span>
+                  <span>{LIBELLES[h.ancienne_valeur] || h.ancienne_valeur}</span>
                 )}
 
                 {h.ancienne_valeur && <span className="fleche-historique">→</span>}
 
-                <strong>{h.nouvelle_valeur}</strong>
+                <strong>{LIBELLES[h.nouvelle_valeur] || h.nouvelle_valeur}</strong>
               </div>
             )}
           </div>

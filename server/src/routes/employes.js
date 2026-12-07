@@ -11,10 +11,9 @@ router.get('/', async (req, res) => {
   res.json(employes);
 });
 
-// À FAIRE (Shaun) : gestion des employés réservée aux admins
+// Amélioration future : gestion des employés réservée aux admins
 // - POST /      créer un employé (mot de passe haché avec bcrypt)
 // - PUT /:id    modifier un employé (rôle, actif)
-// - ajouter verifierRole('admin') sur ces routes
 // Attention : GET / doit rester accessible à tous les employés connectés (la fiche d'appel l'utilise)
 
 export default router;

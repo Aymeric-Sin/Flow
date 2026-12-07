@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../hooks/useApi.js';
-import { ROUTES, STATUTS, PRIORITES } from '../constantes.js';
+import { ROUTES, STATUTS, PRIORITES, ASSIGNE_PERSONNE } from '../constantes.js';
 import { formaterDate, nomPourUrl } from '../utils.js';
 import { useSearchParams } from 'react-router-dom';
 import { employeConnecte } from '../session.js';
@@ -41,7 +41,10 @@ export default function ListeAppels() {
 
   const appelsFiltres = appels.filter(
     (a) =>
-      (!assigneUrl || nomPourUrl(a.employe_assigne || '').toLowerCase() === assigneUrl) &&
+      (!assigneUrl ||
+        (assigneUrl === ASSIGNE_PERSONNE
+          ? !a.employe_assigne
+          : nomPourUrl(a.employe_assigne || '').toLowerCase() === assigneUrl)) &&
       (!statut || a.statut === statut) &&
       (!priorite || a.priorite === priorite) &&
       (!texte ||
@@ -53,7 +56,7 @@ export default function ListeAppels() {
   return (
     <>
       <div className="entete">
-        <h1>{mesAppelsSeulement ? 'Mes appels' : assigneUrl ? 'Appels assignés' : 'Appels'}</h1>
+        <h1>{mesAppelsSeulement ? 'Mes appels' : assigneUrl === ASSIGNE_PERSONNE ? 'Appels non assignés' : assigneUrl ? 'Appels assignés' : 'Appels'}</h1>
         <Link to={ROUTES.NOUVEL_APPEL} className="bouton">
           + Nouvel appel
         </Link>

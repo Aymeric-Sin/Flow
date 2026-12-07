@@ -21,6 +21,18 @@ export const STATUTS = Object.values(STATUT);
 export const PRIORITE = { BASSE: 'basse', NORMALE: 'normale', HAUTE: 'haute', URGENTE: 'urgente' };
 export const PRIORITES = Object.values(PRIORITE);
 
+// Texte affiché pour les valeurs de la base (statuts, priorités, actions de l'historique)
+export const LIBELLES = {
+  nouveau: 'Nouveau', en_cours: 'En cours', en_attente: 'En attente', termine: 'Terminé',
+  basse: 'Basse', normale: 'Normale', haute: 'Haute', urgente: 'Urgente',
+  creation: 'Création', assignation: 'Assignation', transfert: 'Transfert',
+  changement_statut: 'Changement de statut', changement_priorite: 'Changement de priorité',
+  note: 'Note ajoutée', archivage: 'Archivage',
+};
+
+// Valeur de ?assigne= pour les appels qui ne sont assignés à personne
+export const ASSIGNE_PERSONNE = 'personne';
+
 export const SOURCE = { BOITE_VOCALE: 'boite_vocale', RECEPTION: 'reception' };
 
 // Adresses des pages

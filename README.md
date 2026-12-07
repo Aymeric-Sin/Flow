@@ -128,12 +128,12 @@ Comptes de test (mot de passe `flow1234`) :
 | POST | `/api/appels/:id/notes` | Ajouter une note | ✅ |
 | DELETE | `/api/appels/:id` | Supprimer un appel (admin seulement) | ✅ |
 | DELETE | `/api/appels/:id/notes/:idNote` | Supprimer une note (son auteur ou un admin) | ✅ |
-| GET | `/api/tableau-de-bord` | Statistiques | ⏳ |
+| GET | `/api/tableau-de-bord` | Statistiques du tableau de bord (totaux par statut, urgents, non assignés, appels par source) | ✅ |
 | GET | `/api/employes` | Liste des employés actifs (pour assigner un appel) | ✅ |
-| POST / PUT | `/api/employes` | Créer et modifier un employé (admin) | ⏳ |
-| PATCH | `/api/appelants/:id/bloquer` | Bloquer un numéro | ⏳ |
+| POST / PUT | `/api/employes` | Créer et modifier un employé (admin) | ⏳ amélioration future |
+| PATCH | `/api/appelants/:id/bloquer` | Bloquer un numéro | ⏳ amélioration future |
 
-✅ fait · ⏳ à faire. Les routes `/api/appels` demandent d'être connecté (en-tête `Authorization: Bearer <jeton>`).
+✅ fait · ⏳ non réalisé dans cette version. Les routes `/api/appels` demandent d'être connecté (en-tête `Authorization: Bearer <jeton>`).
 
 ### Corps des requêtes (JSON)
 
@@ -154,17 +154,17 @@ Chaque changement de statut, de priorité, d'assignation, de note ou d'archivage
 
 ## À faire
 
-Les endroits à compléter sont marqués `À FAIRE` dans le code.
+Bilan de la version remise. Ce qui n'est pas coché est une amélioration future.
 
 **Backend**
-- [ ] (Optionnel) Filtres côté serveur dans `GET /api/appels` — Shaun. La liste filtre déjà dans le navigateur; à faire seulement si le temps le permet
+- [ ] (Amélioration future) Filtres côté serveur dans `GET /api/appels` — Shaun. La liste filtre déjà dans le navigateur; à faire seulement si le temps le permet
 - [x] Historique dans `GET /api/appels/:id` — Aymeric
 - [x] Créer, modifier, assigner, archiver un appel et ajouter une note (avec une ligne dans `historique` à chaque fois) — Aymeric
-- [ ] `GET /api/tableau-de-bord` — Shaun
+- [x] `GET /api/tableau-de-bord` — Shaun
 - [x] `GET /api/boites-vocales` — Aymeric
 - [x] Suppression d'un appel (admin) et d'une note — Aymeric
 - [x] Tests de l'API (`npm test`) — Aymeric
-- [ ] Gestion des employés (`POST` et `PUT` dans `routes/employes.js`, qui contient déjà le `GET`), blocage des numéros (admin), middleware `verifierRole` — Shaun
+- [ ] (Amélioration future) Gestion des employés (`POST` et `PUT` dans `routes/employes.js`, qui contient déjà le `GET`), blocage des numéros (admin), middleware `verifierRole` — Shaun
 
 **Frontend**
 - [x] Page Tableau de bord : logique et appels à l'API — Shaun; mise en forme — Kelly-Ann
@@ -173,12 +173,13 @@ Les endroits à compléter sont marqués `À FAIRE` dans le code.
 - [x] Formulaire pour ajouter un appel — Aymeric
 - [x] Validation des formulaires (champs obligatoires, téléphone 10 chiffres, messages d'erreur visibles) — Aymeric
 - [x] Boutons sur la fiche d'appel : changer le statut, assigner, archiver, ajouter et supprimer une note, supprimer l'appel (admin) — Aymeric
-- [ ] Page de gestion des employés (admin) : logique et appels à l'API — Shaun
+- [x] Page de liste des employés (lecture seule) — Shaun; la création et la modification sont une amélioration future
+- [x] « Mes appels » : appels assignés à l'employé connecté (`/appels?assigne=PrenomNom`) — Aymeric
 - [x] Mise en forme de la page de gestion des employés — Kelly-Ann
 - [x] **Style de l'application** : page de connexion, libellés des statuts et priorités (« En cours » au lieu de `en_cours`), format des dates, couleurs, hiérarchie visuelle. Les pages des appels n'ont qu'une mise en page minimale (`client/src/style.css`) — Kelly-Ann
 
 **Partie 3 (UX)**
-- [ ] Prendre des captures d'écran de l'état actuel (avant les améliorations) — Aymeric
+- [x] Prendre des captures d'écran de l'état actuel (avant les améliorations) — Aymeric
 - [x] Test avec un utilisateur : tâches demandées, difficultés, commentaires — Aymeric
 - [x] Évaluation de la hiérarchie visuelle — Kelly-Ann
 - [x] Améliorations selon les résultats du test, avec captures « après » — Kelly-Ann (aide de Shaun sur ses pages)

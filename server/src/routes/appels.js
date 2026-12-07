@@ -222,6 +222,6 @@ router.delete('/:id/notes/:idNote', async (req, res) => {
   res.json({ ok: true });
 });
 
-// À FAIRE (Shaun) : filtres dans GET / (?statut=, ?priorite=, ?employe=, ?recherche=)
+// Amélioration future : filtres côté serveur dans GET / (?statut=, ?priorite=, ?recherche=). Pour l'instant, la liste est filtrée dans le navigateur.
 
 export default router;

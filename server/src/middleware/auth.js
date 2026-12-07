@@ -14,4 +14,4 @@ export function verifierJeton(req, res, next) {
   }
 }
 
-// À FAIRE : middleware verifierRole('admin') pour les routes réservées à l'admin
+// Amélioration future : un middleware verifierRole('admin'). Pour l'instant, le rôle est vérifié dans les routes de suppression (routes/appels.js).
