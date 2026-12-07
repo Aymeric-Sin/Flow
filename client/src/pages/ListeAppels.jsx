@@ -66,12 +66,14 @@ export default function ListeAppels() {
       <div className="filtres">
         <input
           type="search"
+          aria-label="Rechercher un appel"
           placeholder="Rechercher (téléphone, nom, motif)"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
         />
 
         <select
+          aria-label="Filtrer par statut"
           value={statut}
           onChange={(e) => setStatut(e.target.value)}
         >
@@ -84,6 +86,7 @@ export default function ListeAppels() {
         </select>
 
         <select
+          aria-label="Filtrer par priorité"
           value={priorite}
           onChange={(e) => setPriorite(e.target.value)}
         >

@@ -34,8 +34,8 @@ export default function Connexion() {
       <div className="connexion-logo">
         <img src="/flow-logo.png" alt="Flow" />
       </div>
-      <input type="email" placeholder="Courriel" value={courriel} onChange={(e) => setCourriel(e.target.value)} />
-      <input type="password" placeholder="Mot de passe" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
+      <input type="email" aria-label="Courriel" autoComplete="email" placeholder="Courriel" value={courriel} onChange={(e) => setCourriel(e.target.value)} />
+      <input type="password" aria-label="Mot de passe" autoComplete="current-password" placeholder="Mot de passe" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
       {erreur && <p className="erreur">{erreur}</p>}
       <button type="submit">Se connecter</button>
     </form>

@@ -242,6 +242,7 @@ export default function FicheAppel() {
 
   <form onSubmit={ajouterNote} className="ajout-note">
     <input
+      aria-label="Nouvelle note"
       value={nouvelleNote}
       onChange={(e) => setNouvelleNote(e.target.value)}
       placeholder="Écrire une nouvelle note..."
